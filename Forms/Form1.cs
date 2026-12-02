@@ -675,7 +675,7 @@ namespace AsBuiltExplorer
                 if (index5 != -1)
                     ListView1.Items.Insert(checked(index5 + 1), listViewItem3);
                 else
-                    listViewItem3 = ListView1.Items.Add(str8);
+                    ListView1.Items.Add(listViewItem3);
                 listViewItem3.ForeColor = tbxCompFile2.ForeColor;
                 listViewItem3.UseItemStyleForSubItems = false;
                 listViewItem3.Tag = (object)text2;
@@ -763,7 +763,7 @@ namespace AsBuiltExplorer
                 if (index10 != -1)
                     ListView1.Items.Insert(checked(index10 + 1), listViewItem4);
                 else
-                    listViewItem4 = ListView1.Items.Add(str9);
+                    ListView1.Items.Add(listViewItem4);
                 listViewItem4.ForeColor = tbxCompFile3.ForeColor;
                 listViewItem4.UseItemStyleForSubItems = false;
                 var text13 = modAsBuilt.AsBuilt_FormatReadable_Binary(modAsBuilt.AsBuilt_HexStr2BinStr(retData1_1 + retData2_1 + retData3_1));
@@ -850,7 +850,7 @@ namespace AsBuiltExplorer
                 if (index15 != -1)
                     ListView1.Items.Insert(checked(index15 + 1), listViewItem5);
                 else
-                    listViewItem5 = ListView1.Items.Add(str10);
+                    ListView1.Items.Add(listViewItem5);
                 listViewItem5.ForeColor = tbxCompFile4.ForeColor;
                 listViewItem5.UseItemStyleForSubItems = false;
                 listViewItem5.Tag = (object)text4;
