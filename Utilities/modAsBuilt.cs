@@ -263,7 +263,7 @@ internal sealed class modAsBuilt
     {
       strArray2 = File.ReadAllLines(inpFileName);
     }
-    catch (Exception ex)
+    catch (Exception)
     {
       // ProjectData.SetProjectError(ex);
       flag = false;
@@ -718,7 +718,7 @@ label_60:
     {
       strArray2 = File.ReadAllLines(inpFileName);
     }
-    catch (Exception ex)
+    catch (Exception)
     {
       // ProjectData.SetProjectError(ex);
       flag = false;
@@ -834,7 +834,7 @@ label_60:
     {
       strArray2 = File.ReadAllLines(inpFileName);
     }
-    catch (Exception ex)
+    catch (Exception)
     {
       // ProjectData.SetProjectError(ex);
       flag = false;

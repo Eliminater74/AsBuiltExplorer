@@ -45,6 +45,22 @@ namespace AsBuiltExplorer.Properties
             get { return ((string)(this["AppLanguage"])); }
             set { this["AppLanguage"] = value; }
         }
+
+        [UserScopedSetting()]
+        [DefaultSettingValue("True")]
+        public bool ShowBinaryColumn
+        {
+            get { return ((bool)(this["ShowBinaryColumn"])); }
+            set { this["ShowBinaryColumn"] = value; }
+        }
+
+        [UserScopedSetting()]
+        [DefaultSettingValue("True")]
+        public bool ShowKnownFeaturesColumn
+        {
+            get { return ((bool)(this["ShowKnownFeaturesColumn"])); }
+            set { this["ShowKnownFeaturesColumn"] = value; }
+        }
     }
 }
 

@@ -11,7 +11,8 @@ namespace AsBuiltExplorer
         static bool _isLoaded;
 
         // Hardcoded database content to avoid external file dependencies
-        static readonly string _dbContent = @"(Audio) Digital Signal Processing Module (DSP)|DSP|783
+        static readonly string _dbContent = @"
+Digital Signal Processing Module (DSP)|DSP|783
 4 Wheel Steering (WS4)|WS4|
 4X4 Control Module (4X4M)|4X4M|761
 Accessory Protocol Interface Module (APIM)|APIM|7D0
@@ -59,8 +60,8 @@ Digital Audio Broadcast Module (DABM)|DABM|
 Digital Audio Control Module C (DACMC)|DACMC|7D5
 Driver Door Control Unit (DFDM)|DFDM|
 Driver/Dual Climate-Control Seat Module (DCSM)|DCSM|776
-Drivers Door Module (DDM)|DDM|740
-Driver's Seat Module (DSM)|DSM|744
+Driver Door Module (DDM)|DDM|740
+Driver Seat Module (DSM)|DSM|744
 Electric Parking Brake (EPB)|EPB|02A
 Electronic Automatic Temperature Control (EATC)|EATC|098
 Electronic Crash Sensor (ECS)|ECS|058
@@ -104,7 +105,7 @@ Image Processing Module B (IPMB)|IPMB|7B1
 Information Center Module (ICM)|ICM|
 Injector Control Unit (ICU)|ICU|016
 Instrument Cluster (IC)|IC|060
-Instrument cluster (INST)|INST|
+Instrument Cluster (INST)|INST|
 Instrument Panel Control Module (IPC)|IPC|720
 Integrated Air Bag Module (IABM)|IABM|058
 Intelligent Cruise Control Module (ICCM)|ICCM|
@@ -127,7 +128,7 @@ Parking Aid Module (PAM)|PAM|736
 Passenger Climate-Control Seat Module (PCSM)|PCSM|730
 Passenger Climate-Control Seat Module 2 (rear) (PCSM2)|PCSM2|777
 Passenger Front Seat Module (PSM)|PSM|0A6
-Passengers Door Control Unit (PDM)|PDM|741
+Passenger Door Module (PDM)|PDM|741
 Passive Anti-Theft System (PATS)|PATS|0C0
 Power Running Board (PRB)|PRB|766
 Power Steering Control Module (PSCM)|PSCM|242
@@ -151,6 +152,7 @@ Remote Climate Control (RCC)|RCC|098
 Remote Emergency Satellite Cellular Unit Module (RESCU)|RESCU|091
 Remote Function Actuator (RFA)|RFA|731
 Remote Keyless Entry (RKE)|RKE|
+Remote Transceiver Module (RTM)|RTM|751
 Restraint Control Module (RCM)|RCM|737
 Retractable Hard Top (RHT)|RHT|
 Right High Intensity Discharge Lamp (RHID)|RHID|
@@ -188,7 +190,8 @@ Variable Assist Power Steering (VAPS)|VAPS|030
 Vehicle Dynamics Module (VDM)|VDM|721
 Vehicle Emergency Messaging System (VEMS)|VEMS|091
 Vehicle Security Module (VSM)|VSM|755
-Virtual Image Cluster (VIC)|VIC|060";
+Virtual Image Cluster (VIC)|VIC|060
+";
 
         public static void LoadDatabase()
         {

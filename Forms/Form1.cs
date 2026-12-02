@@ -238,6 +238,7 @@ namespace AsBuiltExplorer
             ModuleDatabase.LoadDatabase();
             ModuleDatabase.LoadDatabase();
             CommonDatabase.Load();
+            InitCompareColumnMenu();
 
             // Initialize Help Screen (TabPage7)
             if (TabPage7.Controls.Count == 0)
@@ -327,6 +328,7 @@ namespace AsBuiltExplorer
                 if (frm.ShowDialog() == DialogResult.OK)
                 {
                     if (frm.ThemeChanged) ApplyTheme();
+                    if (frm.CompareColumnsChanged) ApplyCompareColumnSettings();
                 }
             }
         }
@@ -390,6 +392,77 @@ namespace AsBuiltExplorer
                     UpdateControlTheme(child, back, fore);
                 }
             }
+        }
+
+        // Puts the compare list into ascending module-address order (hex-aware, so 706 < 783 < 7A7 < 7E0).
+        // Rows for the same address (one per vehicle) stay together and keep their vehicle order.
+        void SortCompareListByModuleAddress()
+        {
+            var groups = new List<List<ListViewItem>>();
+            var current = new List<ListViewItem>();
+            foreach (ListViewItem item in ListView1.Items)
+            {
+                if (item.Text == "")
+                {
+                    if (current.Count > 0)
+                    {
+                        groups.Add(current);
+                        current = new List<ListViewItem>();
+                    }
+                }
+                else
+                    current.Add(item);
+            }
+            if (current.Count > 0)
+                groups.Add(current);
+
+            var order = new List<int>();
+            for (var i = 0; i < groups.Count; i++)
+                order.Add(i);
+            order.Sort((a, b) =>
+            {
+                var c = CompareModuleAddresses(groups[a][0].Text, groups[b][0].Text);
+                return c != 0 ? c : a.CompareTo(b); // keep original order on ties
+            });
+
+            ListView1.BeginUpdate();
+            try
+            {
+                ListView1.Items.Clear();
+                foreach (var gi in order)
+                {
+                    foreach (var item in groups[gi])
+                        ListView1.Items.Add(item);
+                    ListView1.Items.Add("");
+                }
+            }
+            finally
+            {
+                ListView1.EndUpdate();
+            }
+        }
+
+        // Compares addresses like "7A7-01-01" / "760-02-02": module (hex), then block, then line.
+        static int CompareModuleAddresses(string a, string b)
+        {
+            var pa = (a ?? "").Split('-');
+            var pb = (b ?? "").Split('-');
+            for (var i = 0; i < 3; i++)
+            {
+                var sa = i < pa.Length ? pa[i].Trim() : "";
+                var sb = i < pb.Length ? pb[i].Trim() : "";
+                int na, nb;
+                var okA = int.TryParse(sa, i == 0 ? System.Globalization.NumberStyles.HexNumber : System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out na);
+                var okB = int.TryParse(sb, i == 0 ? System.Globalization.NumberStyles.HexNumber : System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out nb);
+                int c;
+                if (okA && okB)
+                    c = na.CompareTo(nb);
+                else
+                    c = string.CompareOrdinal(sa, sb);
+                if (c != 0)
+                    return c;
+            }
+            return 0;
         }
 
         void Button2_Click(object sender, EventArgs e)
@@ -913,6 +986,7 @@ namespace AsBuiltExplorer
             }
             if (!flag1 & !flag2 & !flag3 & !flag4)
                 return;
+            SortCompareListByModuleAddress();
             var color = Color.FromArgb((int)byte.MaxValue, (int)byte.MaxValue, 230, 230);
             var lightYellow = Color.LightYellow;
             var index19 = 0;
@@ -1021,8 +1095,7 @@ namespace AsBuiltExplorer
                     checked { index27 += -1; }
                 }
             }
-            ListView1.AutoResizeColumn(1, ColumnHeaderAutoResizeStyle.ColumnContent);
-            ListView1.AutoResizeColumn(0, ColumnHeaderAutoResizeStyle.ColumnContent);
+            AutoSizeCompareColumns();
         }
 
         void btnCompBrowse1_Click(object sender, EventArgs e)
@@ -1099,11 +1172,181 @@ namespace AsBuiltExplorer
         {
         }
 
+        // ---- Compare list: show/hide Binary and Known Features columns (remembered between runs) ----
+        // Columns are collapsed to zero width rather than removed, because the compare code and the
+        // copy commands address columns/sub-items by position.
+        const int CompareBinaryColumnIndex = 6;
+        const int CompareKnownFeaturesColumnIndex = 7;
+        ToolStripMenuItem mnuShowBinaryColumn;
+        ToolStripMenuItem mnuShowKnownFeaturesColumn;
+        ToolStripSeparator mnuColumnsSeparator;
+        readonly Dictionary<int, int> compareColumnWidths = new Dictionary<int, int>();
+        bool applyingCompareColumns;
+
+        void InitCompareColumnMenu()
+        {
+            if (ListView1.Columns.Count <= CompareKnownFeaturesColumnIndex)
+                return;
+
+            compareColumnWidths[CompareBinaryColumnIndex] = ListView1.Columns[CompareBinaryColumnIndex].Width;
+            compareColumnWidths[CompareKnownFeaturesColumnIndex] = ListView1.Columns[CompareKnownFeaturesColumnIndex].Width;
+
+            mnuColumnsSeparator = new ToolStripSeparator();
+            mnuShowBinaryColumn = new ToolStripMenuItem("Show Binary column") { CheckOnClick = true };
+            mnuShowKnownFeaturesColumn = new ToolStripMenuItem("Show Known Features column") { CheckOnClick = true };
+            mnuShowBinaryColumn.Click += (s, e) =>
+            {
+                AsBuiltExplorer.Properties.Settings.Default.ShowBinaryColumn = mnuShowBinaryColumn.Checked;
+                SaveCompareColumnSettings();
+                ApplyCompareColumnSettings();
+            };
+            mnuShowKnownFeaturesColumn.Click += (s, e) =>
+            {
+                AsBuiltExplorer.Properties.Settings.Default.ShowKnownFeaturesColumn = mnuShowKnownFeaturesColumn.Checked;
+                SaveCompareColumnSettings();
+                ApplyCompareColumnSettings();
+            };
+            ContextMenuStrip1.Items.Add(mnuColumnsSeparator);
+            ContextMenuStrip1.Items.Add(mnuShowBinaryColumn);
+            ContextMenuStrip1.Items.Add(mnuShowKnownFeaturesColumn);
+
+            ListView1.ColumnWidthChanging += ListView1_ColumnWidthChanging;
+            ApplyCompareColumnSettings();
+        }
+
+        static void SaveCompareColumnSettings()
+        {
+            try { AsBuiltExplorer.Properties.Settings.Default.Save(); }
+            catch (Exception) { /* not being able to remember the choice must never break the app */ }
+        }
+
+        void ApplyCompareColumnSettings()
+        {
+            if (ListView1.Columns.Count <= CompareKnownFeaturesColumnIndex)
+                return;
+            var settings = AsBuiltExplorer.Properties.Settings.Default;
+            applyingCompareColumns = true;
+            try
+            {
+                SetCompareColumnVisible(CompareBinaryColumnIndex, settings.ShowBinaryColumn);
+                SetCompareColumnVisible(CompareKnownFeaturesColumnIndex, settings.ShowKnownFeaturesColumn);
+            }
+            finally
+            {
+                applyingCompareColumns = false;
+            }
+            AutoSizeCompareColumns();
+            if (mnuShowBinaryColumn != null) mnuShowBinaryColumn.Checked = settings.ShowBinaryColumn;
+            if (mnuShowKnownFeaturesColumn != null) mnuShowKnownFeaturesColumn.Checked = settings.ShowKnownFeaturesColumn;
+        }
+
+        void AutoSizeCompareColumns()
+        {
+            if (ListView1.Columns.Count == 0)
+                return;
+
+            bool wasApplyingCompareColumns = applyingCompareColumns;
+            applyingCompareColumns = true;
+            try
+            {
+                for (int i = 0; i < ListView1.Columns.Count; i++)
+                {
+                    var column = ListView1.Columns[i];
+                    if (!IsCompareColumnVisible(i))
+                    {
+                        if (column.Width > 0)
+                            compareColumnWidths[i] = column.Width;
+                        column.Width = 0;
+                        continue;
+                    }
+
+                    ListView1.AutoResizeColumn(i, ColumnHeaderAutoResizeStyle.ColumnContent);
+                    int contentWidth = column.Width;
+                    ListView1.AutoResizeColumn(i, ColumnHeaderAutoResizeStyle.HeaderSize);
+                    column.Width = Math.Max(contentWidth, column.Width);
+                    if (i == CompareBinaryColumnIndex || i == CompareKnownFeaturesColumnIndex)
+                        compareColumnWidths[i] = column.Width;
+                }
+            }
+            finally
+            {
+                applyingCompareColumns = wasApplyingCompareColumns;
+            }
+        }
+
+        void SetCompareColumnVisible(int columnIndex, bool visible)
+        {
+            var column = ListView1.Columns[columnIndex];
+            if (visible)
+            {
+                if (column.Width == 0)
+                {
+                    int saved;
+                    column.Width = compareColumnWidths.TryGetValue(columnIndex, out saved) && saved > 0 ? saved : 150;
+                }
+            }
+            else
+            {
+                if (column.Width > 0)
+                    compareColumnWidths[columnIndex] = column.Width;
+                column.Width = 0;
+            }
+        }
+
+        bool IsCompareColumnVisible(int columnIndex)
+        {
+            var settings = AsBuiltExplorer.Properties.Settings.Default;
+            if (columnIndex == CompareBinaryColumnIndex)
+                return settings.ShowBinaryColumn;
+            if (columnIndex == CompareKnownFeaturesColumnIndex)
+                return settings.ShowKnownFeaturesColumn;
+            return true;
+        }
+
+        // Stops a hidden column from being dragged (or auto-sized) back open by accident.
+        void ListView1_ColumnWidthChanging(object sender, ColumnWidthChangingEventArgs e)
+        {
+            if (applyingCompareColumns)
+                return;
+            var settings = AsBuiltExplorer.Properties.Settings.Default;
+            if ((e.ColumnIndex == CompareBinaryColumnIndex && !settings.ShowBinaryColumn) ||
+                (e.ColumnIndex == CompareKnownFeaturesColumnIndex && !settings.ShowKnownFeaturesColumn))
+            {
+                e.NewWidth = 0;
+                e.Cancel = true;
+            }
+            else if (e.ColumnIndex == CompareBinaryColumnIndex || e.ColumnIndex == CompareKnownFeaturesColumnIndex)
+            {
+                // remember the width the user chose so showing the column again restores it
+                if (e.NewWidth > 0)
+                    compareColumnWidths[e.ColumnIndex] = e.NewWidth;
+            }
+        }
+
         void ContextMenuStrip1_Opening(object sender, CancelEventArgs e)
         {
-            if (ListView1.Items.Count >= 1)
-                return;
-            e.Cancel = true;
+            var settings = AsBuiltExplorer.Properties.Settings.Default;
+            if (mnuShowBinaryColumn != null) mnuShowBinaryColumn.Checked = settings.ShowBinaryColumn;
+            if (mnuShowKnownFeaturesColumn != null) mnuShowKnownFeaturesColumn.Checked = settings.ShowKnownFeaturesColumn;
+            BinaryToolStripMenuItem.Visible = settings.ShowBinaryColumn;
+
+            // Row actions (Copy / Export / Identify) only make sense when the right-click is on a row.
+            // On the column header or empty space only the column toggles are shown.
+            var pt = ListView1.PointToClient(Cursor.Position);
+            bool onRow;
+            if (ListView1.ClientRectangle.Contains(pt))
+                onRow = ListView1.HitTest(pt).Item != null;
+            else
+                onRow = ListView1.SelectedItems.Count > 0; // opened from the keyboard
+            onRow = onRow && ListView1.Items.Count >= 1;
+
+            CopyToolStripMenuItem.Visible = onRow;
+            ExportModuleToolStripMenuItem.Visible = onRow;
+            IdentifyToolStripMenuItem.Visible = onRow;
+            if (mnuColumnsSeparator != null) mnuColumnsSeparator.Visible = onRow;
+
+            if (mnuShowBinaryColumn == null)
+                e.Cancel = !onRow; // column menu unavailable: keep the old behaviour
         }
 
         void btnDeduceGo_Click(object sender, EventArgs e)
@@ -2181,7 +2424,8 @@ namespace AsBuiltExplorer
             var index1 = 0;
             while (index1 <= num1)
             {
-                str1 = $"{str1}{ListView1.Columns[index1].Text}, ";
+                if (IsCompareColumnVisible(index1))
+                    str1 = $"{str1}{ListView1.Columns[index1].Text}, ";
                 checked { ++index1; }
             }
             var str2 = VBCompat.Trim(str1);
@@ -2201,7 +2445,8 @@ namespace AsBuiltExplorer
                         var index3 = 0;
                         while (index3 <= num3)
                         {
-                            str3 = $"{str3}{ListView1.Items[index2].SubItems[index3].Text}, ";
+                            if (IsCompareColumnVisible(index3))
+                                str3 = $"{str3}{ListView1.Items[index2].SubItems[index3].Text}, ";
                             checked { ++index3; }
                         }
                         var str4 = VBCompat.Trim(str3);
@@ -3952,6 +4197,8 @@ namespace AsBuiltExplorer
                 lvwBrowser.Columns[4].Text = Strings.VehicleDB_VIN;
                 lvwBrowser.Columns[5].Text = Strings.VehicleDB_Features;
             }
+
+            AutoSizeCompareColumns();
 
             // Re-apply window title
             var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;

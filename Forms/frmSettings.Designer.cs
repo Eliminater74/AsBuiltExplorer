@@ -42,12 +42,16 @@ namespace AsBuiltExplorer.Forms
             this.btnSave = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
             this.grpLanguage = new System.Windows.Forms.GroupBox();
+            this.grpCompareView = new System.Windows.Forms.GroupBox();
+            this.chkShowBinaryColumn = new System.Windows.Forms.CheckBox();
+            this.chkShowKnownFeaturesColumn = new System.Windows.Forms.CheckBox();
             this.cmbLanguage = new System.Windows.Forms.ComboBox();
             this.lblLanguage = new System.Windows.Forms.Label();
             this.grpAppearance.SuspendLayout();
             this.grpData.SuspendLayout();
             this.grpUpdates.SuspendLayout();
             this.grpLanguage.SuspendLayout();
+            this.grpCompareView.SuspendLayout();
             this.SuspendLayout();
             // 
             // grpAppearance
@@ -184,11 +188,42 @@ namespace AsBuiltExplorer.Forms
             this.cmbLanguage.Name = "cmbLanguage";
             this.cmbLanguage.Size = new System.Drawing.Size(160, 21);
             this.cmbLanguage.TabIndex = 1;
+            //
+            // grpCompareView
+            //
+            this.grpCompareView.Controls.Add(this.chkShowBinaryColumn);
+            this.grpCompareView.Controls.Add(this.chkShowKnownFeaturesColumn);
+            this.grpCompareView.Location = new System.Drawing.Point(12, 410);
+            this.grpCompareView.Name = "grpCompareView";
+            this.grpCompareView.Size = new System.Drawing.Size(300, 80);
+            this.grpCompareView.TabIndex = 6;
+            this.grpCompareView.TabStop = false;
+            this.grpCompareView.Text = "Compare View";
+            //
+            // chkShowBinaryColumn
+            //
+            this.chkShowBinaryColumn.AutoSize = true;
+            this.chkShowBinaryColumn.Location = new System.Drawing.Point(20, 25);
+            this.chkShowBinaryColumn.Name = "chkShowBinaryColumn";
+            this.chkShowBinaryColumn.Size = new System.Drawing.Size(140, 17);
+            this.chkShowBinaryColumn.TabIndex = 0;
+            this.chkShowBinaryColumn.Text = "Show Binary column";
+            this.chkShowBinaryColumn.UseVisualStyleBackColor = true;
+            //
+            // chkShowKnownFeaturesColumn
+            //
+            this.chkShowKnownFeaturesColumn.AutoSize = true;
+            this.chkShowKnownFeaturesColumn.Location = new System.Drawing.Point(20, 50);
+            this.chkShowKnownFeaturesColumn.Name = "chkShowKnownFeaturesColumn";
+            this.chkShowKnownFeaturesColumn.Size = new System.Drawing.Size(180, 17);
+            this.chkShowKnownFeaturesColumn.TabIndex = 1;
+            this.chkShowKnownFeaturesColumn.Text = "Show Known Features column";
+            this.chkShowKnownFeaturesColumn.UseVisualStyleBackColor = true;
             // 
             // btnSave
             // 
             this.btnSave.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSave.Location = new System.Drawing.Point(135, 415);
+            this.btnSave.Location = new System.Drawing.Point(135, 505);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(85, 30);
             this.btnSave.TabIndex = 3;
@@ -199,7 +234,7 @@ namespace AsBuiltExplorer.Forms
             // btnCancel
             // 
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.btnCancel.Location = new System.Drawing.Point(227, 415);
+            this.btnCancel.Location = new System.Drawing.Point(227, 505);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(85, 30);
             this.btnCancel.TabIndex = 4;
@@ -213,10 +248,11 @@ namespace AsBuiltExplorer.Forms
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(324, 465);
+            this.ClientSize = new System.Drawing.Size(324, 555);
             this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.btnSave);
             this.Controls.Add(this.grpLanguage);
+            this.Controls.Add(this.grpCompareView);
             this.Controls.Add(this.grpData);
             this.Controls.Add(this.grpAppearance);
             this.Controls.Add(this.grpUpdates);
@@ -234,6 +270,8 @@ namespace AsBuiltExplorer.Forms
             this.grpUpdates.PerformLayout();
             this.grpLanguage.ResumeLayout(false);
             this.grpLanguage.PerformLayout();
+            this.grpCompareView.ResumeLayout(false);
+            this.grpCompareView.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -255,5 +293,8 @@ namespace AsBuiltExplorer.Forms
         private System.Windows.Forms.GroupBox grpLanguage;
         private System.Windows.Forms.ComboBox cmbLanguage;
         private System.Windows.Forms.Label lblLanguage;
+        private System.Windows.Forms.GroupBox grpCompareView;
+        private System.Windows.Forms.CheckBox chkShowBinaryColumn;
+        private System.Windows.Forms.CheckBox chkShowKnownFeaturesColumn;
     }
 }

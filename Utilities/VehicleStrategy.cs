@@ -70,14 +70,14 @@ namespace AsBuiltExplorer.Utilities
 
             switch (prefix)
             {
-                case "726": return "BCM (Body)"; // Body Control Module
-                case "720": return "IPC (Cluster)"; // Instrument Panel Cluster
-                case "7D0": return "APIM (Sync)"; // Accessory Protocol Interface Module
-                case "727": return "ACM (Audio)"; // Audio Control Module
-                case "730": return "PSCM"; // Power Steering Control Module
-                case "760": return "ABS"; // Anti-Lock Brake System
-                case "754": return "TCU"; // Telematics Control Module (Modem)
-                case "706": return "IPMA"; // Image Processing Module A (Camera)
+                case "726": return "Body Control Module (BCM)"; // Body Control Module
+                case "720": return "Instrument Panel Cluster (IPC)"; // Instrument Panel Cluster
+                case "7D0": return "Accessory Protocol Interface Modul (APIM)"; // Accessory Protocol Interface Module
+                case "727": return "Audio Control Module (ACM)"; // Audio Control Module
+                case "730": return "Power Steering Control Module (PSCM)"; // Power Steering Control Module
+                case "760": return "Anti-Lock Brake / Traction Control Module (ABS)"; // Anti-Lock Brake System
+                case "754": return "Telematic Control Unit Module (TCU)"; // Telematics Control Module (Modem)
+                case "706": return "Image Processing Module A (IPMA)"; // Image Processing Module A (Camera)
                 default:
                     // Fallback to generic database
                     var dbName = ModuleDatabase.GetModuleName(address);

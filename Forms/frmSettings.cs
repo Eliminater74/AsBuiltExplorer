@@ -13,6 +13,7 @@ namespace AsBuiltExplorer.Forms
         public bool ThemeChanged { get; private set; } = false;
         public string SelectedTheme { get; private set; } = "Light";
         public bool LanguageChanged { get; private set; } = false;
+        public bool CompareColumnsChanged { get; private set; } = false;
 
         private string _originalLanguage;
 
@@ -41,6 +42,10 @@ namespace AsBuiltExplorer.Forms
             chkAutoUpdate.Checked = AsBuiltExplorer.Properties.Settings.Default.AutoCheckForUpdates;
             lblCurrentVersion.Text = string.Format(Strings.Settings_Version,
                 System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString());
+
+            // Load Compare View settings
+            chkShowBinaryColumn.Checked = AsBuiltExplorer.Properties.Settings.Default.ShowBinaryColumn;
+            chkShowKnownFeaturesColumn.Checked = AsBuiltExplorer.Properties.Settings.Default.ShowKnownFeaturesColumn;
 
             // Load Language Settings
             LoadLanguageSettings();
@@ -135,6 +140,16 @@ namespace AsBuiltExplorer.Forms
             // Save Updater Settings
             AsBuiltExplorer.Properties.Settings.Default.AutoCheckForUpdates = chkAutoUpdate.Checked;
             AsBuiltExplorer.Properties.Settings.Default.Save();
+
+            // Save Compare View settings
+            if (AsBuiltExplorer.Properties.Settings.Default.ShowBinaryColumn != chkShowBinaryColumn.Checked ||
+                AsBuiltExplorer.Properties.Settings.Default.ShowKnownFeaturesColumn != chkShowKnownFeaturesColumn.Checked)
+            {
+                AsBuiltExplorer.Properties.Settings.Default.ShowBinaryColumn = chkShowBinaryColumn.Checked;
+                AsBuiltExplorer.Properties.Settings.Default.ShowKnownFeaturesColumn = chkShowKnownFeaturesColumn.Checked;
+                AsBuiltExplorer.Properties.Settings.Default.Save();
+                CompareColumnsChanged = true;
+            }
 
             // Save Language Settings
             var selectedLang = cmbLanguage.SelectedItem as LanguageInfo;
