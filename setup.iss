@@ -1,11 +1,11 @@
-#define MyAppName "AsBuiltExplorer"
+﻿#define MyAppName "AsBuiltExplorer"
 #define MyAppPublisher "Eliminater74"
 #define MyAppURL "https://github.com/Eliminater74/AsBuiltExplorer"
 #define MyAppExeName "AsBuiltExplorer.exe"
 
 ; This can be overridden by command line arg: /DMyAppVersion="1.2.3"
 #ifndef MyAppVersion
-  #define MyAppVersion "2.1.0.0"
+  #define MyAppVersion "2.1.0.1"
 #endif
 
 [Setup]
@@ -55,5 +55,6 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
+
 
 
